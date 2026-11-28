@@ -1,0 +1,38 @@
+A = LOAD 'olympic_athletes.csv' USING PigStorage(',') 
+    AS (athlete_url:chararray,
+        athlete_full_name:chararray,
+        games_participation:int,
+        first_game:chararray,
+        athlete_year_birth:int,
+        athlete_medals:chararray,
+        bio:chararray);
+
+H = LOAD 'olympic_hosts.csv' USING PigStorage(',')
+    AS (game_slug:chararray,
+        game_end_date:chararray,
+        game_start_date:chararray,
+        game_location:chararray,
+        game_name:chararray,
+        game_season:chararray,
+        game_year:int);
+
+A = FILTER A BY athlete_url != 'athlete_url';
+
+H = FILTER H BY game_slug != 'game_slug';
+
+##FIRST
+B = FILTER A BY first_game == 'Tokyo 2020';
+DUMP B;
+
+##SECOND
+B = FILTER H BY game_location == 'China';
+DUMP B;
+
+##THIRD
+B = GROUP H BY game_season;
+C = FOREACH B GENERATE group, COUNT(H);
+DUMP C;
+
+##FOURTH
+B = FILTER H BY game_year > 2000;
+DUMP B;

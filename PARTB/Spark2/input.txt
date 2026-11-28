@@ -1,0 +1,8 @@
+Bangalore 2010 28
+Delhi 2010 42
+Mumbai 2010 32
+Shimla 2010 10
+Chennai 2010 35
+Delhi 2011 40
+Bangalore 2011 26
+Mumbai 2011 30

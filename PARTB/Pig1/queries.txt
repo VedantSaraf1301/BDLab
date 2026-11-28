@@ -1,0 +1,30 @@
+A = LOAD 'crop_clean.csv' USING PigStorage(',')
+    AS (State_Name:chararray,
+        District_Name:chararray,
+        Crop_Year:int,
+        Season:chararray,
+        Crop:chararray,
+        Area:double,
+        Production:double);
+
+A = FILTER A BY State_Name != 'State_Name'; //Dont forget to execute this
+
+##FIRST
+B = GROUP A BY Crop;
+C = FOREACH B GENERATE group, SUM(A.Production);
+DUMP C;
+
+##SECOND
+B = GROUP A BY (Crop, Crop_Year);
+C = FOREACH B GENERATE FLATTEN(group), AVG(A.Production);
+DUMP C;
+
+##THIRD
+B = FILTER A BY State_Name == 'Karnataka';
+DUMP B;
+
+##FOURTH
+B = FILTER A BY Crop_Year == 2010;
+C = GROUP B BY Crop;
+D = FOREACH C GENERATE group, SUM(B.Area);
+DUMP D;

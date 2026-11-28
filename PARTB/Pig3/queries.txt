@@ -1,0 +1,42 @@
+A = LOAD 'online-retail.csv' USING PigStorage(',')
+    AS (InvoiceNo:chararray,
+        StockCode:chararray,
+        Description:chararray,
+        Quantity:int,
+        InvoiceDate:int,
+        UnitPrice:double,
+        CustomerID:int,
+        Country:chararray);
+
+A = FILTER A BY InvoiceNo != 'InvoiceNo';
+
+
+##FIRST
+B = FILTER A BY Country == 'United Kingdom';
+C = FOREACH B GENERATE CustomerID;
+D = DISTINCT C;
+E = GROUP D ALL;
+F = FOREACH E GENERATE COUNT(D);
+DUMP F;
+
+##SECOND
+B = FILTER A BY InvoiceDate == 2009;
+C = FOREACH B GENERATE InvoiceNo;
+D = DISTINCT C;
+E = GROUP D ALL;
+F = FOREACH E GENERATE COUNT(D);
+DUMP F;
+
+##THIRD
+B = FILTER A BY Country == 'France';
+C = FOREACH B GENERATE Quantity * UnitPrice AS Revenue;
+D = GROUP C ALL;
+E = FOREACH D GENERATE SUM(C.Revenue);
+DUMP E;
+
+##FOURTH
+B = GROUP A BY Country;
+C = FOREACH B GENERATE group, SUM(A.Quantity) AS Total;
+D = ORDER C BY Total DESC;
+E = LIMIT D 1;
+DUMP E;
