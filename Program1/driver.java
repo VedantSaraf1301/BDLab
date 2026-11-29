@@ -1,16 +1,23 @@
 import java.io.*;
-import org.apache.hadoop.io.*;
+import java.util.*;
+import org.apache.hadoop.fs.*;
 import org.apache.hadoop.mapred.*;
+import org.apache.hadoop.io.*;
 
-public class WCMapper extends MapReduceBase
-implements Mapper<LongWritable, Text, Text, IntWritable> {
+public class driver{
+        public static void main(String args[]) throws Exception {
+                JobConf c = new JobConf(driver.class);
 
-    public void map(LongWritable k, Text v,
-        OutputCollector<Text, IntWritable> out,
-        Reporter r) throws IOException {
+                c.setMapperClass(mapper.class);
+                c.setReducerClass(reducer.class);
 
-        for(String w : v.toString().split("\\s+"))
-            if(!w.isEmpty())
-                out.collect(new Text(w), new IntWritable(1));
-    }
+                c.setOutputKeyClass(Text.class);
+                c.setOutputValueClass(IntWritable.class);
+
+                FileInputFormat.setInputPaths(c,new Path(args[0]));
+                FileOutputFormat.setOutputPath(c,new Path(args[1]));
+
+                JobClient.runJob(c);
+        }
+
 }

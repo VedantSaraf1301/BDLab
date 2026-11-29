@@ -1,16 +1,19 @@
 import java.io.*;
+import java.util.*;
 import org.apache.hadoop.io.*;
 import org.apache.hadoop.mapred.*;
 
-public class WCMapper extends MapReduceBase
-implements Mapper<LongWritable, Text, Text, IntWritable> {
+public class reducer extends MapReduceBase implements Reducer<Text,IntWritable,Text,IntWritable>{
+        public void reduce(Text s,Iterator<IntWritable> v,OutputCollector<Text,IntWritable> out
+                ,Reporter r) throws IOException{
+                int count = 0;
+                while(v.hasNext()){
+                        count++;
+                        v.next();
+                }
 
-    public void map(LongWritable k, Text v,
-        OutputCollector<Text, IntWritable> out,
-        Reporter r) throws IOException {
+                out.collect(s,new IntWritable(count));
+        }
 
-        for(String w : v.toString().split("\\s+"))
-            if(!w.isEmpty())
-                out.collect(new Text(w), new IntWritable(1));
-    }
+
 }

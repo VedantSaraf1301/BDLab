@@ -3,17 +3,10 @@ import java.util.*;
 import org.apache.hadoop.io.*;
 import org.apache.hadoop.mapred.*;
 
-public class WCReducer extends MapReduceBase
-implements Reducer<Text, IntWritable, Text, IntWritable> {
-
-    public void reduce(Text k, Iterator<IntWritable> v,
-        OutputCollector<Text, IntWritable> out,
-        Reporter r) throws IOException {
-
-        int sum = 0;
-        while(v.hasNext())
-            sum += v.next().get();
-
-        out.collect(k, new IntWritable(sum));
-    }
+public class mapper extends MapReduceBase implements Mapper<LongWritable,Text,Text,IntWritable>{
+        public void map(LongWritable k,Text v,OutputCollector<Text,IntWritable> out,Reporter r) throws IOException{
+                for(String s : v.toString().split("\\s+")){
+                        if(!s.isEmpty()) out.collect(new Text(s),new IntWritable(1));
+                }
+        }
 }
